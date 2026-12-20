@@ -27,6 +27,7 @@ type LogoProps = {
   /** Rendered width in px; height follows from the artwork. */
   width: number;
   className?: string;
+  /** Load at once: for logos that are visible when the page opens. */
   priority?: boolean;
   /** Pass "" when the name is already announced nearby. */
   alt?: string;
@@ -40,7 +41,7 @@ export default function Logo({ version, tone, width, className, priority, alt }:
       alt={alt ?? artwork.label}
       width={width}
       height={Math.round((width * artwork.height) / artwork.width)}
-      priority={priority}
+      loading={priority ? "eager" : "lazy"}
       unoptimized
       draggable={false}
       className={cn("block h-auto select-none", className)}

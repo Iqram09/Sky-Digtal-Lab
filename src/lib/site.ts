@@ -22,17 +22,26 @@ export const site = {
     "Sky Digital Lab is a digital studio that brings strategy, design and engineering together to build websites, web applications and software that help businesses move forward.",
   url: resolveSiteUrl(),
   email: "mdiqramp@gmail.com",
+  location: "Mumbai, India",
 } as const;
 
 export type NavItem = { label: string; href: string };
 
+/** The full-screen menu and the footer. */
 export const nav: NavItem[] = [
   { label: "Home", href: "/" },
-  { label: "About Us", href: "/about" },
-  { label: "Services", href: "/services" },
   { label: "Our Work", href: "/work" },
+  { label: "Services", href: "/services" },
+  { label: "About Us", href: "/about" },
   { label: "Our Team", href: "/team" },
   { label: "Contact", href: "/contact" },
+];
+
+/** The short list in the header. */
+export const headerNav: NavItem[] = [
+  { label: "Work", href: "/work" },
+  { label: "Services", href: "/services" },
+  { label: "Studio", href: "/about" },
 ];
 
 /**

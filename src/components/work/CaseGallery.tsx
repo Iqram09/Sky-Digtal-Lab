@@ -1,7 +1,8 @@
 import Image from "next/image";
 import type { Project } from "@/content/projects";
 import BrowserFrame from "@/components/ui/BrowserFrame";
-import Reveal from "@/components/ui/Reveal";
+import Parallax from "@/components/ui/Parallax";
+import Reveal, { RevealImage } from "@/components/ui/Reveal";
 import { cn } from "@/lib/utils";
 
 type GalleryItem = Project["gallery"][number];
@@ -28,68 +29,62 @@ function toRows(items: GalleryItem[]) {
 
 const isScreenshot = (item: GalleryItem) => item.width === 1920 && item.height === 1200;
 
-function GalleryFigure({ item, url, sizes }: { item: GalleryItem; url: string; sizes: string }) {
+function Figure({ item, url, sizes, delay }: { item: GalleryItem; url: string; sizes: string; delay?: number }) {
   if (isScreenshot(item)) {
     return (
-      <BrowserFrame
-        src={item.src}
-        alt={item.alt}
-        width={item.width}
-        height={item.height}
-        url={url}
-        sizes={sizes}
-        caption={item.caption}
-      />
+      <Reveal delay={delay}>
+        <BrowserFrame
+          src={item.src}
+          alt={item.alt}
+          width={item.width}
+          height={item.height}
+          url={url}
+          sizes={sizes}
+          caption={item.caption}
+        />
+      </Reveal>
     );
   }
-
   return (
     <figure>
-      <Image
-        src={item.src}
-        alt={item.alt}
-        width={item.width}
-        height={item.height}
-        sizes={sizes}
-        className="h-auto w-full rounded-[12px] border border-foreground/10"
-      />
-      {item.caption ? (
-        <figcaption className="mt-4 max-w-xl text-sm leading-relaxed text-subtle">
-          {item.caption}
-        </figcaption>
-      ) : null}
+      <RevealImage delay={delay} className="aspect-[4/5] rounded-card">
+        <Parallax amount={4}>
+          <Image src={item.src} alt={item.alt} fill sizes={sizes} className="object-cover" />
+        </Parallax>
+      </RevealImage>
+      {item.caption ? <figcaption className="mt-4 max-w-xl text-small text-muted">{item.caption}</figcaption> : null}
     </figure>
   );
 }
 
+/** Real screenshots and project photography. Photographs take the narrower column; pairs sit off each other's baseline. */
 export default function CaseGallery({ project }: { project: Project }) {
-  const rows = toRows(project.gallery);
-
   return (
-    <div className="flex flex-col gap-14 md:gap-20">
-      {rows.map((row, rowIndex) => {
-        if (row.length === 1) {
-          const [item] = row;
+    <div className="flex flex-col gap-[clamp(3.5rem,7vw,9rem)]">
+      {toRows(project.gallery).map((row) => {
+        const [first, second] = row;
+        if (!second) {
           return (
-            <Reveal key={item.src} className={cn(item.layout !== "wide" && "md:mx-auto md:w-2/3")}>
-              <GalleryFigure item={item} url={project.displayUrl} sizes="(max-width: 768px) 92vw, 88vw" />
-            </Reveal>
+            <div key={first.src} className={cn(first.layout !== "wide" && "md:mx-auto md:w-2/3")}>
+              <Figure item={first} url={project.displayUrl} sizes="(max-width: 768px) 92vw, 92vw" />
+            </div>
           );
         }
-
-        const [first, second] = row;
-        // A portrait photo beside a landscape screenshot takes the narrower column.
-        const firstNarrow = first.layout === "tall" && second.layout !== "tall";
-        const secondNarrow = second.layout === "tall" && first.layout !== "tall";
-
+        const firstNarrow = !isScreenshot(first) && isScreenshot(second);
+        const secondNarrow = !isScreenshot(second) && isScreenshot(first);
         return (
-          <div key={`${rowIndex}-${first.src}`} className="grid items-center gap-14 md:grid-cols-12 md:gap-10">
-            <Reveal className={cn("md:col-span-6", firstNarrow && "md:col-span-5", secondNarrow && "md:col-span-7")}>
-              <GalleryFigure item={first} url={project.displayUrl} sizes="(max-width: 768px) 92vw, 46vw" />
-            </Reveal>
-            <Reveal delay={0.08} className={cn("md:col-span-6", secondNarrow && "md:col-span-5", firstNarrow && "md:col-span-7")}>
-              <GalleryFigure item={second} url={project.displayUrl} sizes="(max-width: 768px) 92vw, 46vw" />
-            </Reveal>
+          <div key={first.src} className="grid gap-x-6 gap-y-14 md:grid-cols-12">
+            <div className={firstNarrow ? "md:col-span-4" : secondNarrow ? "md:col-span-7" : "md:col-span-6"}>
+              <Figure item={first} url={project.displayUrl} sizes="(max-width: 768px) 92vw, 50vw" />
+            </div>
+            <div
+              className={cn(
+                firstNarrow ? "md:col-span-7 md:col-start-6" : secondNarrow ? "md:col-span-4 md:col-start-9" : "md:col-span-5 md:col-start-8",
+                "md:mt-[9vw]"
+              )}
+            >
+              <Figure item={second} url={project.displayUrl} sizes="(max-width: 768px) 92vw, 50vw" delay={0.1} />
+            </div>
           </div>
         );
       })}

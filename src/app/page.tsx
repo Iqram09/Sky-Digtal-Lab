@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import Hero from "@/components/sections/home/Hero";
-import Intro from "@/components/sections/home/Intro";
-import SelectedWork from "@/components/sections/home/SelectedWork";
-import ServicesOverview from "@/components/sections/home/ServicesOverview";
-import Mission from "@/components/sections/home/Mission";
-import Brands from "@/components/sections/home/Brands";
-import TeamPreview from "@/components/sections/home/TeamPreview";
+import Hero from "@/components/home/Hero";
+import SelectedWork from "@/components/home/SelectedWork";
+import ServicesShowcase from "@/components/home/ServicesShowcase";
+import Studio from "@/components/home/Studio";
+import Page from "@/components/layout/Page";
+import Closing from "@/components/sections/Closing";
 import Process from "@/components/sections/Process";
-import CtaBand from "@/components/sections/CtaBand";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -15,16 +13,13 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main id="main">
+    <Page>
       <Hero />
-      <Intro />
       <SelectedWork />
-      <ServicesOverview />
-      <Mission />
-      <Brands />
-      <TeamPreview />
+      <ServicesShowcase />
+      <Studio />
       <Process />
-      <CtaBand />
-    </main>
+      <Closing />
+    </Page>
   );
 }

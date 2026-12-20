@@ -1,19 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
+import { Geist_Mono, Instrument_Serif, Manrope } from "next/font/google";
 import "./globals.css";
-import CustomCursor from "@/components/ui/CustomCursor";
 import SmoothScroll from "@/components/layout/SmoothScroll";
-import Navigation from "@/components/layout/Navigation";
-import Footer from "@/components/layout/Footer";
+import Header from "@/components/layout/Header";
 import { team } from "@/content/team";
 import { site } from "@/lib/site";
 
-// Manrope is the brand typeface for every piece of text (Brand Guidelines §07).
-const manrope = Manrope({
+// Manrope speaks, Instrument Serif (italic) inflects, Geist Mono labels.
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+const instrument = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-manrope",
+  weight: "400",
+  style: "italic",
+  variable: "--font-instrument",
   display: "swap",
 });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap", preload: false });
 
 const title = `${site.name} — Digital Studio for Websites, Applications & Software`;
 
@@ -54,7 +56,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f3f2f0",
+  themeColor: "#101012",
   colorScheme: "light",
 };
 
@@ -73,6 +75,7 @@ const structuredData = {
       description: site.description,
       slogan: site.tagline,
       email: site.email,
+      address: { "@type": "PostalAddress", addressLocality: "Mumbai", addressCountry: "IN" },
       founder: team.map((member) => ({ "@type": "Person", name: member.name, jobTitle: member.role })),
     },
     {
@@ -95,7 +98,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${manrope.variable} antialiased`}
+      className={`${manrope.variable} ${instrument.variable} ${geistMono.variable}`}
       // The inline script below adds `js` before hydration.
       suppressHydrationWarning
     >
@@ -103,16 +106,13 @@ export default function RootLayout({
         {/* Marks that JS is running so scroll-reveal styles may hide content first. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
-      <body className="min-h-screen bg-background font-sans text-foreground">
+      <body className="bg-background font-sans text-foreground">
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <CustomCursor />
-        <SmoothScroll>
-          <Navigation />
-          {children}
-          <Footer />
-        </SmoothScroll>
+        <SmoothScroll />
+        <Header />
+        {children}
         <script
           type="application/ld+json"
           // Content is a static, locally-built object — no user input reaches it.

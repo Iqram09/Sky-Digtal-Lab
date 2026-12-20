@@ -1,7 +1,11 @@
-import PageHeader from "@/components/ui/PageHeader";
-import CtaBand from "@/components/sections/CtaBand";
-import BrandShowcase from "@/components/work/BrandShowcase";
-import WorkIndex from "@/components/work/WorkIndex";
+import Page from "@/components/layout/Page";
+import PageIntro from "@/components/layout/PageIntro";
+import Closing from "@/components/sections/Closing";
+import ClientLogo from "@/components/ui/ClientLogo";
+import Reveal, { Headline } from "@/components/ui/Reveal";
+import ProjectSpread from "@/components/work/ProjectSpread";
+import WorkArchive from "@/components/work/WorkArchive";
+import { projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
@@ -13,19 +17,61 @@ export const metadata = pageMetadata({
 
 export default function WorkPage() {
   return (
-    <main id="main">
-      <PageHeader
-        eyebrow="Our work"
-        title="Real projects. Live websites."
-        intro="Every project here is a website we designed and built, and every one is live. Read how each came together, then visit the real thing."
+    <Page>
+      <PageIntro
+        label="Our work"
+        title={["Real projects.", <em key="live">Live websites.</em>]}
+        intro="We designed and built every website here, and every one is live. Read how each came together, then visit the real thing."
       />
-      <WorkIndex />
-      <BrandShowcase />
-      <CtaBand
-        heading="Your project could be next."
-        text="Tell us about your business and what you need. We'll come back with a clear, practical next step."
-        secondary={{ label: "View services", href: "/services" }}
+      <WorkArchive
+        entries={projects.map((project, index) => ({
+          slug: project.slug,
+          spread: <ProjectSpread project={project} mirrored={index % 2 === 1} />,
+        }))}
       />
-    </main>
+
+      {/* Each client keeps its own mark, in the light version it publishes for dark grounds. */}
+      <section aria-labelledby="clients-title" className="surface-dark bg-background pt-section">
+        <div className="shell">
+          <Headline id="clients-title" className="text-h2">
+            <span>
+              Three clients, <em>three identities.</em>
+            </span>
+          </Headline>
+          <ul className="mt-12 grid md:mt-20 md:grid-cols-3">
+            {projects.map((project, index) => (
+              <Reveal
+                as="li"
+                key={project.slug}
+                delay={index * 0.08}
+                className="border-t border-line md:border-l md:border-t-0 md:first:border-l-0"
+              >
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex flex-col items-start gap-10 py-9 md:px-[2.4vw] md:py-4 md:pb-10"
+                >
+                  <span className="flex h-12 items-center">
+                    <ClientLogo project={project} tone="light" height={project.logo.kind === "take-solution" ? 40 : 42} />
+                  </span>
+                  <span className="text-small text-muted">
+                    {project.displayUrl}{" "}
+                    <span aria-hidden className="arrow">
+                      ↗
+                    </span>
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </span>
+                </a>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <Closing
+        lines={["Yours could", "be next."]}
+        text="Tell us about your business and what you need. We’ll come back with a clear, practical next step."
+      />
+    </Page>
   );
 }

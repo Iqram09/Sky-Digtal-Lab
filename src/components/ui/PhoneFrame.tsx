@@ -7,27 +7,30 @@ type PhoneFrameProps = {
   width: number;
   height: number;
   className?: string;
+  sizes?: string;
+  preload?: boolean;
 };
 
-/** A mobile screenshot in a slim device outline. */
-export default function PhoneFrame({ src, alt, width, height, className }: PhoneFrameProps) {
+/** A mobile screenshot in a slim, dark device outline. */
+export default function PhoneFrame({
+  src,
+  alt,
+  width,
+  height,
+  className,
+  sizes = "(max-width: 768px) 60vw, 320px",
+  preload,
+}: PhoneFrameProps) {
   return (
-    <figure
+    <div
       className={cn(
-        "relative overflow-hidden rounded-[2.2rem] border border-charcoal/20 bg-charcoal p-2 shadow-[0_30px_80px_-40px_rgba(16,16,20,0.8)]",
+        "relative rounded-[13%/6%] bg-[#0b0b0d] p-[2.6%] shadow-[0_0_0_1px_#3d3d42,0_0_0_3px_#141417,0_0_0_4px_#55555b]",
         className
       )}
     >
-      <div className="relative overflow-hidden rounded-[1.7rem]">
-        <Image
-          src={src}
-          alt={alt}
-          width={width}
-          height={height}
-          sizes="(max-width: 768px) 70vw, 300px"
-          className="h-auto w-full"
-        />
+      <div className="relative overflow-hidden rounded-[11%/5%]">
+        <Image src={src} alt={alt} width={width} height={height} sizes={sizes} preload={preload} className="h-auto w-full" />
       </div>
-    </figure>
+    </div>
   );
 }

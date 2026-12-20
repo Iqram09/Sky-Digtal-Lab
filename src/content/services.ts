@@ -218,3 +218,74 @@ export const services: Service[] = [
 export function getService(slug: string) {
   return services.find((service) => service.slug === slug);
 }
+
+export type ServiceGroup = {
+  id: "design" | "development" | "engineering";
+  number: string;
+  title: string;
+  summary: string;
+  /** What visitors look for, each pointing at the service that covers it. */
+  offers: { label: string; service: string }[];
+  /** The detailed services listed under this heading on /services. */
+  services: string[];
+  image: { src: string; alt: string; position?: string };
+};
+
+/** The nine services, gathered into the three things people come to us for. */
+export const serviceGroups: ServiceGroup[] = [
+  {
+    id: "design",
+    number: "01",
+    title: "Design",
+    summary: "How it looks, reads and feels, worked out before anything is built.",
+    offers: [
+      { label: "Brand Identity", service: "branding-visual-identity" },
+      { label: "UI/UX Design", service: "ui-ux-product-design" },
+      { label: "Creative Direction", service: "branding-visual-identity" },
+      { label: "Digital Experiences", service: "web-design-development" },
+      { label: "Motion and Visual Storytelling", service: "creative-digital-work" },
+    ],
+    services: ["ui-ux-product-design", "branding-visual-identity", "creative-digital-work"],
+    image: {
+      src: "/images/services/design.webp",
+      alt: "Layered arcs of blue, ivory and orange paper with a brass drawing compass",
+    },
+  },
+  {
+    id: "development",
+    number: "02",
+    title: "Development",
+    summary: "Websites, shops and applications that are quick to use and simple to run.",
+    offers: [
+      { label: "Business Websites", service: "web-design-development" },
+      { label: "E-commerce", service: "web-design-development" },
+      { label: "Shopify", service: "web-design-development" },
+      { label: "Web Applications", service: "web-applications-custom-software" },
+      { label: "Mobile Applications", service: "web-applications-custom-software" },
+      { label: "Custom Software", service: "web-applications-custom-software" },
+    ],
+    services: ["web-design-development", "web-applications-custom-software"],
+    image: {
+      src: "/images/services/development.webp",
+      alt: "A phone drawn apart into floating layers of glass, light and metal",
+    },
+  },
+  {
+    id: "engineering",
+    number: "03",
+    title: "Engineering",
+    summary: "The systems underneath: connected, automated and looked after.",
+    offers: [
+      { label: "Backend Development", service: "api-development-integration" },
+      { label: "API Integration", service: "api-development-integration" },
+      { label: "AI and Automation", service: "automation-ai" },
+      { label: "Cloud Infrastructure", service: "cloud-deployment" },
+      { label: "Data and Analytics", service: "data-analytics" },
+    ],
+    services: ["api-development-integration", "automation-ai", "cloud-deployment", "data-analytics"],
+    image: {
+      src: "/images/services/engineering.webp",
+      alt: "Steel gears and blue machined blocks fitted around a glowing core",
+    },
+  },
+];
