@@ -1,18 +1,20 @@
 import Link from "next/link";
-import Glow from "@/components/brand/Glow";
-import ActionButton from "@/components/ui/ActionButton";
+import Page from "@/components/layout/Page";
+import PageIntro from "@/components/layout/PageIntro";
+import Closing from "@/components/sections/Closing";
 import Accordion from "@/components/ui/Accordion";
-import PageHeader from "@/components/ui/PageHeader";
-import Reveal from "@/components/ui/Reveal";
-import SectionRail from "@/components/ui/SectionRail";
-import SectionTitle from "@/components/ui/SectionTitle";
-import CtaBand from "@/components/sections/CtaBand";
+import ArrowLink from "@/components/ui/ArrowLink";
+import BrowserFrame from "@/components/ui/BrowserFrame";
+import Reveal, { Headline, RevealImage } from "@/components/ui/Reveal";
+import StarLabel from "@/components/ui/StarLabel";
 import { faqs } from "@/content/faq";
 import { problems } from "@/content/problems";
-import { services } from "@/content/services";
+import { getProject } from "@/content/projects";
+import { getService, serviceGroups, type ServiceGroup } from "@/content/services";
 import { technologies } from "@/content/technologies";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 export const metadata = pageMetadata({
   title: "Services",
@@ -33,187 +35,222 @@ const faqStructuredData = {
   })),
 };
 
+/** A delivered project that shows each discipline at work. Engineering has no public case study yet. */
+const examples: Partial<Record<ServiceGroup["id"], { slug: string; image: string; alt: string; note: string }>> = {
+  design: {
+    slug: "proximo",
+    image: "/work/proximo/product.webp",
+    alt: "A Proximo product page with a large striped shirt photograph beside sizes and colours",
+    note: "Product pages that show the cloth first",
+  },
+  development: {
+    slug: "stans-buildtech",
+    image: "/work/stans-buildtech/project-detail.webp",
+    alt: "The Sky Annex project page on the Stans Buildtech website at sunset",
+    note: "Project pages that lead with the render",
+  },
+};
+
 export default function ServicesPage() {
   return (
-    <main id="main">
-      <PageHeader
-        eyebrow="Services"
-        title="What we design, build and support."
-        intro="Nine disciplines, one team. Find the problem you're facing below, or go straight to the service you need."
+    <Page>
+      <PageIntro
+        label="Services"
+        title={["What we design,", <em key="build">build and support.</em>]}
+        intro="Nine services under three headings, and one team across all of them. Find the problem you’re facing, or go straight to the service you need."
       >
         <nav aria-label="Services on this page">
-          <ul className="flex flex-wrap gap-2">
-            {services.map((service) => (
-              <li key={service.slug}>
-                <a
-                  href={`#${service.slug}`}
-                  className="label-caps inline-block rounded-full border border-foreground/20 bg-panel/60 px-4 py-2 text-[11px] text-muted transition-colors hover:border-foreground hover:text-foreground"
-                >
-                  {service.title}
+          <ul>
+            {serviceGroups.map((group) => (
+              <li key={group.id} className="border-t border-line last:border-b">
+                <a href={`#${group.id}`} className="group flex items-baseline justify-between gap-4 py-3.5 text-h3 font-semibold">
+                  {group.title}
+                  <span aria-hidden className="arrow arrow-down font-normal">
+                    ↓
+                  </span>
                 </a>
               </li>
             ))}
           </ul>
         </nav>
-      </PageHeader>
+      </PageIntro>
 
       {/* Starting points */}
-      <section className="surface-dark relative w-full overflow-hidden bg-background py-24 md:py-32">
-        <Glow tone="mint" className="-left-[22rem] -top-[20rem] w-[min(820px,130vw)]" />
-
-        <div className="premium-grid relative z-10 w-full px-6 md:px-12">
-          <SectionRail index="01" label="Starting points" sublabel="Common briefs" footnote="Pick the closest" />
-          <div className="col-span-12 mt-12 md:col-span-9 md:col-start-4 md:mt-0 lg:col-span-8 lg:col-start-5">
-            <SectionTitle size="display">
-              What are you trying to solve?
-            </SectionTitle>
-            <ul className="border-t border-foreground/15">
-              {problems.map((problem) => (
-                <li key={problem.number}>
-                  <a
-                    href={`#${problem.service}`}
-                    className="group grid grid-cols-[36px_1fr] items-baseline gap-x-4 gap-y-2 border-b border-foreground/15 py-6 transition-colors md:grid-cols-[56px_1fr_auto] md:gap-x-8"
-                  >
-                    <span className="label-caps text-[11px] text-subtle">{problem.number}</span>
-                    <span className="font-display text-xl font-semibold tracking-tight transition-transform duration-500 group-hover:translate-x-1 motion-reduce:transition-none md:text-3xl">
-                      “{problem.statement}”
+      <section aria-labelledby="problems-title" className="surface-dark bg-background py-section">
+        <div className="shell">
+          <Headline id="problems-title" className="text-h2">
+            <span>
+              What are you <em>trying to solve?</em>
+            </span>
+          </Headline>
+          <ul className="mt-12 md:mt-20">
+            {problems.map((problem) => (
+              <li key={problem.number}>
+                <a
+                  href={`#${problem.service}`}
+                  className="group grid items-baseline gap-x-6 gap-y-1.5 border-t border-line py-5 md:grid-cols-12 md:py-6"
+                >
+                  <span className="text-[clamp(1.375rem,2.6vw,3.25rem)] font-semibold leading-tight tracking-[-0.04em] transition-[translate] duration-500 ease-sky group-hover:translate-x-[0.35em] md:col-span-9">
+                    {problem.statement}
+                  </span>
+                  <span className="text-small text-muted md:col-span-3 md:text-right">
+                    {problem.answer}{" "}
+                    <span aria-hidden className="arrow arrow-down">
+                      ↓
                     </span>
-                    <span className="label-caps col-start-2 text-[11px] text-subtle transition-colors group-hover:text-foreground md:col-start-3 md:text-right">
-                      {problem.answer} <span aria-hidden>↓</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* Services in detail */}
-      <div className="w-full bg-background">
-        {services.map((service, index) => (
+      {/* The services, under their three headings */}
+      {serviceGroups.map((group, groupIndex) => {
+        const example = examples[group.id];
+        const project = example ? getProject(example.slug) : undefined;
+        return (
           <section
-            key={service.slug}
-            id={service.slug}
-            aria-labelledby={`${service.slug}-title`}
-            className={index % 2 === 0 ? "w-full bg-background py-20 md:py-28" : "w-full border-y border-foreground/10 bg-panel py-20 md:py-28"}
+            key={group.id}
+            id={group.id}
+            aria-labelledby={`${group.id}-title`}
+            className={cn("surface-light scroll-mt-0 bg-background pt-section", groupIndex === serviceGroups.length - 1 && "pb-section")}
           >
-            <div className="premium-grid w-full gap-y-10 px-6 md:px-12">
-              <div className="col-span-12 md:col-span-3">
-                <p className="label-caps text-[11px] text-foreground">
-                  {service.number} / {String(services.length).padStart(2, "0")}
-                </p>
+            <div className="shell">
+              <StarLabel>{group.number}</StarLabel>
+              <div className="mt-2 grid items-end gap-x-6 gap-y-5 md:grid-cols-12">
+                <Headline id={`${group.id}-title`} className="text-display md:col-span-8">
+                  {group.title}
+                </Headline>
+                <p className="max-w-sm text-lead text-muted md:col-span-4 md:pb-[1vw]">{group.summary}</p>
               </div>
-              <div className="col-span-12 md:col-span-9 lg:col-span-8 lg:col-start-5">
-                <Reveal>
-                  <h2
-                    id={`${service.slug}-title`}
-                    className="font-display text-3xl font-semibold leading-tight tracking-tight text-foreground text-balance md:text-5xl"
-                  >
-                    {service.title}
-                  </h2>
-                  <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted md:text-xl">
-                    {service.description}
+
+              <div className="mt-10 md:mt-16">
+                {group.services.map((slug) => {
+                  const service = getService(slug)!;
+                  return (
+                    <article
+                      key={slug}
+                      id={slug}
+                      aria-labelledby={`${slug}-title`}
+                      className="grid gap-x-6 gap-y-8 border-t border-line py-10 md:py-16 lg:grid-cols-12"
+                    >
+                      <div className="flex flex-col items-start gap-4 lg:col-span-4">
+                        <h3 id={`${slug}-title`} className="text-[clamp(1.75rem,2.7vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.045em]">
+                          {service.title}
+                        </h3>
+                        <ArrowLink href={`/contact?type=${slug}`}>{service.cta}</ArrowLink>
+                      </div>
+                      <div className="lg:col-span-7 lg:col-start-6">
+                        <p className="max-w-2xl text-lead">{service.description}</p>
+                        <div className="mt-9 grid gap-x-6 gap-y-9 md:grid-cols-2">
+                          <div>
+                            <h4 className="text-small text-subtle">When it helps</h4>
+                            <ul className="mt-3 flex max-w-sm flex-col gap-3 text-body text-muted">
+                              {service.problems.map((problem) => (
+                                <li key={problem}>{problem}</li>
+                              ))}
+                            </ul>
+                          </div>
+                          <div>
+                            <h4 className="text-small text-subtle">What you get</h4>
+                            <ul className="mt-3 text-body font-medium">
+                              {service.deliverables.map((item) => (
+                                <li key={item} className="py-1">
+                                  {item}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {example && project ? (
+                <Link href={`/work/${project.slug}`} className="group block">
+                  <RevealImage className="rounded-card">
+                    <div className="px-[6%] pt-[6%]" style={{ backgroundColor: project.theme.surface }}>
+                      <BrowserFrame
+                        src={example.image}
+                        alt={example.alt}
+                        width={1920}
+                        height={1200}
+                        url={project.displayUrl}
+                        sizes="(max-width: 768px) 84vw, 82vw"
+                        className="rounded-b-none"
+                      />
+                    </div>
+                  </RevealImage>
+                  <p className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 text-body">
+                    <span className="font-semibold">
+                      {project.client}{" "}
+                      <span aria-hidden className="arrow">
+                        ↗
+                      </span>
+                    </span>
+                    <span className="text-muted">{example.note}</span>
                   </p>
-                </Reveal>
-
-                <div className="mt-12 grid gap-10 border-t border-foreground/15 pt-10 md:grid-cols-2 md:gap-12">
-                  <Reveal delay={0.05}>
-                    <h3 className="mb-5 label-caps text-[11px] text-subtle">
-                      Problems it solves
-                    </h3>
-                    <ul className="flex flex-col gap-4">
-                      {service.problems.map((problem) => (
-                        <li key={problem} className="flex gap-3 text-base leading-relaxed text-foreground/90">
-                          <span aria-hidden className="mt-[0.7em] h-px w-4 shrink-0 bg-foreground/50" />
-                          {problem}
-                        </li>
-                      ))}
-                    </ul>
-                  </Reveal>
-                  <Reveal delay={0.1}>
-                    <h3 className="mb-5 label-caps text-[11px] text-subtle">
-                      Typical deliverables
-                    </h3>
-                    <ul className="flex flex-wrap gap-2">
-                      {service.deliverables.map((item) => (
-                        <li
-                          key={item}
-                          className="rounded-full border border-foreground/15 px-3 py-1.5 text-xs font-medium text-muted"
-                        >
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </Reveal>
-                </div>
-
-                <div className="mt-10">
-                  <ActionButton href={`/contact?type=${service.slug}`} variant="ghost">
-                    {service.cta}
-                  </ActionButton>
-                </div>
-              </div>
+                </Link>
+              ) : null}
             </div>
           </section>
-        ))}
-      </div>
+        );
+      })}
 
       {/* Technology */}
-      <section className="surface-dark relative w-full overflow-hidden bg-background py-24 md:py-32">
-        <Glow tone="lavender" className="-bottom-[22rem] -right-[20rem] w-[min(820px,130vw)]" />
-
-        <div className="premium-grid relative z-10 w-full px-6 md:px-12">
-          <SectionRail index="02" label="Stack" sublabel="Technology" footnote="Chosen per problem" />
-          <div className="col-span-12 mt-12 md:col-span-9 md:col-start-4 md:mt-0 lg:col-span-8 lg:col-start-5">
-            <SectionTitle description="We choose technology for the problem in front of us, favouring tools that are well supported, maintainable and right-sized for the project.">
-              Tools we build with
-            </SectionTitle>
-            <dl className="border-t border-foreground/15">
-              {technologies.map((category, index) => (
-                <Reveal
-                  key={category.number}
-                  delay={index * 0.05}
-                  className="grid grid-cols-1 gap-4 border-b border-foreground/15 py-7 md:grid-cols-[220px_1fr] md:gap-10"
-                >
-                  <dt className="flex items-baseline gap-4">
-                    <span className="label-caps text-[11px] text-subtle">{category.number}</span>
-                    <span className="label-caps text-xs text-foreground">{category.title}</span>
-                  </dt>
-                  <dd className="flex flex-wrap gap-x-6 gap-y-2 text-lg text-muted md:text-xl">
-                    {category.items.map((item) => (
-                      <span key={item}>{item}</span>
-                    ))}
-                  </dd>
-                </Reveal>
-              ))}
-            </dl>
+      <section aria-labelledby="stack-title" className="surface-blue bg-background py-section">
+        <div className="shell">
+          <div className="grid items-end gap-x-6 gap-y-6 md:grid-cols-12">
+            <Headline id="stack-title" className="text-h2 md:col-span-7">
+              <span>
+                Tools <em>we build with.</em>
+              </span>
+            </Headline>
+            <p className="max-w-md text-body text-muted md:col-span-5">
+              We choose technology for the problem in front of us, favouring tools that are well supported, maintainable
+              and right-sized for the project.
+            </p>
           </div>
+          <dl className="mt-12 md:mt-20">
+            {technologies.map((category) => (
+              <div key={category.number} className="grid items-baseline gap-x-6 gap-y-1 border-t border-line py-5 last:border-b md:grid-cols-12">
+                <dt className="text-small capitalize text-muted md:col-span-3">{category.title.toLowerCase()}</dt>
+                <dd className="flex flex-wrap gap-x-[0.9em] gap-y-1 text-h3 font-semibold md:col-span-9">
+                  {category.items.map((item) => (
+                    <span key={item}>{item}</span>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="relative w-full bg-background py-24 md:py-32">
-        <div className="premium-grid w-full px-6 md:px-12">
-          <SectionRail index="03" label="FAQ" sublabel="Common questions" />
-          <div className="col-span-12 mt-12 md:col-span-9 md:col-start-4 md:mt-0 lg:col-span-8 lg:col-start-5">
-            <SectionTitle>Questions, answered</SectionTitle>
+      <section id="faq" aria-labelledby="faq-title" className="surface-light scroll-mt-0 bg-background py-section">
+        <div className="shell grid gap-x-6 gap-y-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <Headline id="faq-title" className="text-h2 lg:text-[clamp(2.5rem,4.4vw,5.5rem)]">
+              Questions,
+              <em>answered.</em>
+            </Headline>
+            <Reveal className="mt-6">
+              <ArrowLink href="/contact">Ask us directly</ArrowLink>
+            </Reveal>
+          </div>
+          <div className="lg:col-span-7 lg:col-start-6">
             <Accordion items={faqs} />
-            <p className="mt-10 text-base text-muted">
-              Something else on your mind?{" "}
-              <Link href="/contact" className="text-foreground underline underline-offset-4 transition-colors hover:text-muted">
-                Ask us directly
-              </Link>
-              .
-            </p>
           </div>
         </div>
       </section>
 
-      <CtaBand
-        heading="Not sure which service you need?"
-        text="Describe the problem instead. We'll recommend the right starting point — even if that turns out to be something small."
-        secondary={{ label: "See our work", href: "/work" }}
+      <Closing
+        lines={["Not sure where", "to start?"]}
+        text="Describe the problem instead. We’ll recommend the right starting point, even if that turns out to be something small."
       />
 
       <script
@@ -221,6 +258,6 @@ export default function ServicesPage() {
         // Static content defined in this repository — no user input reaches it.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData) }}
       />
-    </main>
+    </Page>
   );
 }

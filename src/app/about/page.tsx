@@ -1,11 +1,14 @@
-import Link from "next/link";
-import Glow from "@/components/brand/Glow";
-import PageHeader from "@/components/ui/PageHeader";
-import Reveal from "@/components/ui/Reveal";
-import SectionRail from "@/components/ui/SectionRail";
-import SectionTitle from "@/components/ui/SectionTitle";
-import CtaBand from "@/components/sections/CtaBand";
+import Image from "next/image";
+import Page from "@/components/layout/Page";
+import PageIntro from "@/components/layout/PageIntro";
+import Closing from "@/components/sections/Closing";
+import ArrowLink from "@/components/ui/ArrowLink";
+import Parallax from "@/components/ui/Parallax";
+import Reveal, { Headline, RevealImage } from "@/components/ui/Reveal";
+import StarLabel from "@/components/ui/StarLabel";
+import { studioImage } from "@/content/media";
 import { mission, pillars, values, vision, workingPrinciples } from "@/content/studio";
+import { resolveImage } from "@/lib/media";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata({
@@ -15,182 +18,145 @@ export const metadata = pageMetadata({
   path: "/about",
 });
 
-const nextSteps = [
-  { href: "/services", label: "Services", text: "What we design, build and support." },
-  { href: "/work", label: "Our Work", text: "Live websites we have delivered for clients." },
-  { href: "/contact", label: "Contact", text: "Tell us what you're planning." },
-];
-
 export default function AboutPage() {
+  const atmosphere = resolveImage(studioImage);
+
   return (
-    <main id="main">
-      <PageHeader
-        eyebrow="About us"
-        title="Clear thinking, built well."
-        intro="Sky Digital Lab is a technology and creative studio. We combine business understanding, thoughtful design and software engineering to build digital products that do what they were meant to do."
+    <Page>
+      <PageIntro
+        label="The studio"
+        title={["Clear thinking,", <em key="built">built well.</em>]}
+        intro="Sky Digital Lab is an independent digital studio in Mumbai. We combine business understanding, thoughtful design and software engineering to build digital products that do what they were meant to do."
       />
 
-      {/* Who we are */}
-      <section className="relative w-full bg-background py-24 md:py-32">
-        <div className="premium-grid w-full px-6 md:px-12">
-          <SectionRail index="01" label="Who we are" sublabel="The studio" />
-          <div className="col-span-12 mt-12 md:col-span-9 md:col-start-4 md:mt-0 lg:col-span-8 lg:col-start-5">
-            <h2 className="sr-only">Who we are</h2>
-            <div className="flex max-w-3xl flex-col gap-6 text-lg leading-relaxed text-muted md:text-xl">
-              <Reveal>
-                <p className="font-display text-2xl font-medium leading-snug tracking-tight text-foreground md:text-4xl md:leading-tight">
-                  We are a small studio with a complete digital mindset: the
-                  people who understand your business sit next to the people
-                  who design and build for it.
-                </p>
-              </Reveal>
-              <Reveal delay={0.06}>
-                <p>
-                  That matters because most digital projects go wrong in the
-                  gaps — between what a business needs and what gets designed,
-                  between what gets designed and what gets built. We keep
-                  strategy, design and engineering in one conversation so
-                  nothing is lost in translation.
-                </p>
-              </Reveal>
-              <Reveal delay={0.1}>
-                <p>
-                  We write plainly, plan realistically and tell clients what we
-                  think — including when something isn&apos;t worth building.
-                </p>
-              </Reveal>
-            </div>
+      {/* Two photographs off each other's baseline, with the story running between them */}
+      <section aria-labelledby="who-title" className="surface-light bg-background pb-section">
+        <div className="shell grid gap-x-6 gap-y-14 md:grid-cols-12">
+          <div className="md:col-span-7">
+            <RevealImage className="aspect-[4/5] rounded-card md:aspect-[5/6]">
+              <Parallax>
+                <Image
+                  src="/work/stans-buildtech/render-sky-annex.webp"
+                  alt="The Sky Annex tower, rendered for Stans Buildtech, rising over palm trees and an elevated rail line"
+                  fill
+                  sizes="(max-width: 768px) 92vw, 56vw"
+                  className="object-cover object-[35%_20%]"
+                />
+              </Parallax>
+            </RevealImage>
+            <p className="mt-3 text-small text-muted">Sky Annex, from our website for Mumbai developer Stans Buildtech.</p>
+          </div>
 
-            <ul className="mt-16 grid gap-4 md:grid-cols-3">
-              {pillars.map((pillar, index) => (
-                <Reveal
-                  as="li"
-                  key={pillar.title}
-                  delay={index * 0.06}
-                  className="rounded-[20px] border border-foreground/10 bg-panel p-6 md:p-8"
-                >
-                  <span className="label-caps text-[11px] text-subtle">{String(index + 1).padStart(2, "0")}</span>
-                  <h3 className="mt-10 font-display text-2xl font-semibold tracking-tight text-foreground">{pillar.title}</h3>
-                  <p className="mt-2 text-base leading-relaxed text-muted">{pillar.description}</p>
-                </Reveal>
-              ))}
-            </ul>
+          <div className="md:col-span-5 md:pl-[2vw] lg:col-span-4 lg:col-start-9 lg:pl-0">
+            <h2 id="who-title" className="sr-only">
+              Who we are
+            </h2>
+            <Reveal>
+              <p className="text-h3 font-semibold">
+                The people who understand your business sit next to the people who design and build for it.
+              </p>
+            </Reveal>
+            <Reveal className="mt-8 flex flex-col gap-5 text-body text-muted">
+              <p>
+                That matters because most digital projects go wrong in the gaps: between what a business needs and what
+                gets designed, and between what gets designed and what gets built. We keep strategy, design and
+                engineering in one conversation so nothing is lost in translation.
+              </p>
+              <p>
+                We write plainly, plan realistically and tell clients what we think, including when something isn&apos;t
+                worth building.
+              </p>
+            </Reveal>
+            {atmosphere ? (
+              <figure className="mt-12 md:mt-[6vw]">
+                <RevealImage className="aspect-[4/5] w-3/4 rounded-card md:w-full">
+                  <Image src={atmosphere.src} alt={atmosphere.alt} fill sizes="(max-width: 768px) 70vw, 30vw" className="object-cover" />
+                </RevealImage>
+              </figure>
+            ) : null}
           </div>
         </div>
+
+        <ul className="shell mt-section grid gap-y-10 md:grid-cols-3 md:gap-x-6">
+          {pillars.map((pillar, index) => (
+            <Reveal as="li" key={pillar.title} delay={index * 0.08}>
+              <h3 className="headline text-[clamp(2.25rem,4.4vw,5.5rem)] leading-none tracking-[-0.05em]">{pillar.title}</h3>
+              <p className="mt-4 max-w-xs text-body text-muted">{pillar.description}</p>
+            </Reveal>
+          ))}
+        </ul>
       </section>
 
-      {/* Mission & vision */}
-      <section className="surface-dark relative w-full overflow-hidden bg-background py-24 md:py-36">
-        <Glow tone="mint" drift className="-right-[20rem] -top-[22rem] w-[min(900px,140vw)]" />
-        <Glow tone="lavender" drift className="-bottom-[24rem] -left-[18rem] w-[min(820px,130vw)]" />
-
-        <div className="premium-grid relative z-10 w-full gap-y-16 px-6 md:px-12">
-          <SectionRail index="02" label="Purpose" sublabel="Mission & vision" />
-          <div className="col-span-12 grid gap-16 md:col-span-9 md:col-start-4 lg:col-span-8 lg:col-start-5">
-            <Reveal>
-              <h2 className="label-caps mb-6 text-[11px] text-subtle">Our mission</h2>
-              <p className="font-display text-3xl font-semibold leading-[1.08] tracking-tighter text-balance md:text-5xl">
-                {mission}
-              </p>
-            </Reveal>
-            <Reveal delay={0.08} className="border-t border-foreground/15 pt-12">
-              <h2 className="label-caps mb-6 text-[11px] text-subtle">Our vision</h2>
-              <p className="max-w-3xl font-display text-2xl font-medium leading-snug tracking-tight text-muted text-balance md:text-4xl">
-                {vision}
-              </p>
-            </Reveal>
+      {/* Mission and vision */}
+      <section aria-labelledby="mission-title" className="surface-blue bg-background py-section">
+        <div className="shell">
+          <h2 id="mission-title">
+            <StarLabel starClassName="text-white">Our mission</StarLabel>
+          </h2>
+          <Reveal>
+            <p className="mt-6 text-[clamp(1.875rem,4.6vw,6.5rem)] font-bold leading-[1.04] tracking-[-0.05em]">{mission}</p>
+          </Reveal>
+          <div className="mt-16 grid gap-x-6 gap-y-4 border-t border-line pt-6 md:mt-[8vw] md:grid-cols-12">
+            <h2 className="label md:col-span-4">Our vision</h2>
+            <p className="text-lead md:col-span-7 md:col-start-6">{vision}</p>
           </div>
         </div>
       </section>
 
       {/* Values */}
-      <section className="relative w-full overflow-hidden bg-background py-24 md:py-36">
-        <div className="premium-grid w-full px-6 md:px-12">
-          <SectionRail index="03" label="Values" sublabel="What we hold to" footnote="Six values" />
-          <div className="col-span-12 mt-12 md:col-span-9 md:col-start-4 md:mt-0 lg:col-span-8 lg:col-start-5">
-            <SectionTitle size="display">Our values</SectionTitle>
-          </div>
+      <section aria-labelledby="values-title" className="surface-light bg-background py-section">
+        <div className="shell">
+          <Headline id="values-title" className="text-h2">
+            <span>
+              What we <em>hold to.</em>
+            </span>
+          </Headline>
+          <ul className="mt-12 md:mt-20">
+            {values.map((value) => (
+              <li
+                key={value.title}
+                className="group grid items-baseline gap-x-6 gap-y-2 border-t border-line py-6 last:border-b md:grid-cols-12 md:py-5"
+              >
+                <h3 className="headline text-[clamp(1.875rem,4.2vw,5.25rem)] leading-tight tracking-[-0.05em] transition-[translate,color] duration-500 ease-sky md:col-span-7 md:group-hover:translate-x-[0.3em] md:group-hover:text-sky">
+                  {value.title}
+                </h3>
+                <p className="max-w-md text-body text-muted md:col-span-5">{value.description}</p>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="mx-6 grid gap-4 sm:grid-cols-2 md:mx-12 lg:grid-cols-3">
-          {values.map((value, index) => (
-            <Reveal
-              as="li"
-              key={value.title}
-              delay={(index % 3) * 0.06}
-              className="flex min-h-[220px] flex-col justify-between rounded-[20px] border border-foreground/10 bg-panel p-6 md:p-8"
-            >
-              <span className="label-caps text-[11px] text-subtle">{String(index + 1).padStart(2, "0")}</span>
-              <div className="mt-10">
-                <h3 className="font-display text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{value.title}</h3>
-                <p className="mt-3 text-base leading-relaxed text-muted">{value.description}</p>
-              </div>
-            </Reveal>
-          ))}
-        </ul>
       </section>
 
       {/* How we work */}
-      <section className="surface-dark relative w-full overflow-hidden bg-background py-24 md:py-36">
-        <Glow tone="lavender" className="-right-[22rem] bottom-0 w-[min(760px,130vw)]" />
-
-        <div className="premium-grid relative z-10 w-full px-6 md:px-12">
-          <SectionRail index="04" label="Approach" sublabel="How we work" />
-          <div className="col-span-12 mt-12 md:col-span-9 md:col-start-4 md:mt-0 lg:col-span-8 lg:col-start-5">
-            <SectionTitle
-              size="display"
-              description="We prefer realistic planning, clear scope, transparent communication and quality delivery over unnecessary complexity."
-            >
-              How we work
-            </SectionTitle>
-
-            <dl className="border-t border-foreground/15">
-              {workingPrinciples.map((item, index) => (
-                <Reveal
-                  key={item.title}
-                  delay={index * 0.05}
-                  className="grid gap-3 border-b border-foreground/15 py-7 md:grid-cols-[260px_1fr] md:gap-10"
-                >
-                  <dt className="font-display text-xl font-semibold tracking-tight text-foreground md:text-2xl">{item.title}</dt>
-                  <dd className="text-base leading-relaxed text-muted md:text-lg">{item.description}</dd>
-                </Reveal>
-              ))}
-            </dl>
-
-            <Reveal className="surface-mint mt-12 rounded-[20px] p-6 md:p-8">
-              <h3 className="label-caps text-[11px] text-foreground">When a project needs more</h3>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted md:text-lg">
-                When a project exceeds our internal capacity or calls for a
-                specialist skill, we may bring in qualified external
-                specialists. We tell you when we do, and we stay accountable
-                for the deliverables we agreed with you.
+      <section aria-labelledby="approach-title" className="surface-dark bg-background pt-section">
+        <div className="shell grid gap-x-6 gap-y-12 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <Headline id="approach-title" className="text-h2">
+              Less fuss,
+              <em>more finish.</em>
+            </Headline>
+            <Reveal className="mt-8 max-w-md text-body text-muted">
+              <p>
+                When a project calls for a skill we don&apos;t have in-house, we may bring in qualified external
+                specialists. We tell you when we do, and we stay accountable for the deliverables we agreed with you.
               </p>
+              <ArrowLink href="/team" className="mt-6 text-foreground">
+                Meet the team
+              </ArrowLink>
             </Reveal>
           </div>
+          <dl className="lg:col-span-6 lg:col-start-7">
+            {workingPrinciples.map((item, index) => (
+              <Reveal key={item.title} delay={index * 0.05} className="border-t border-line py-6 last:border-b md:py-8">
+                <dt className="text-h3 font-semibold">{item.title}</dt>
+                <dd className="mt-2 max-w-lg text-body text-muted">{item.description}</dd>
+              </Reveal>
+            ))}
+          </dl>
         </div>
       </section>
 
-      {/* Onward links */}
-      <nav aria-label="Continue exploring" className="w-full border-t border-foreground/10 bg-background">
-        <ul className="grid md:grid-cols-3">
-          {nextSteps.map((step) => (
-            <li key={step.href} className="border-b border-foreground/10 md:border-b-0 md:border-r md:last:border-r-0">
-              <Link
-                href={step.href}
-                data-cursor="link"
-                className="group flex h-full flex-col justify-between gap-10 px-6 py-10 transition-colors duration-500 hover:bg-panel md:px-12 md:py-14"
-              >
-                <span className="flex items-center justify-between">
-                  <span className="font-display text-3xl font-semibold tracking-tight text-foreground md:text-4xl">{step.label}</span>
-                  <span aria-hidden className="text-2xl text-subtle transition-all duration-300 group-hover:translate-x-1 group-hover:text-foreground motion-reduce:transition-none">→</span>
-                </span>
-                <span className="text-base text-muted">{step.text}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <CtaBand />
-    </main>
+      <Closing />
+    </Page>
   );
 }

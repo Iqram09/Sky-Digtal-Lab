@@ -1,52 +1,47 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { ReactLenis, type LenisRef } from "lenis/react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import Lenis from "lenis";
+import { ScrollTrigger } from "@/lib/gsap";
+import { setLenis, withLenis } from "@/lib/scroll";
 
-interface SmoothScrollProps {
-  children: React.ReactNode;
-}
-
-// Header clearance for anchors comes from `scroll-margin-top` in globals.css,
-// which Lenis honours — so no extra offset is passed here.
-
-export default function SmoothScroll({ children }: SmoothScrollProps) {
+/**
+ * Takes the steps out of mouse-wheel scrolling so scroll-linked motion reads
+ * as one movement. Touch, keyboard, scrollbar and reduced-motion visitors keep
+ * the browser's own scrolling.
+ */
+export default function SmoothScroll() {
   const pathname = usePathname();
-  const lenisRef = useRef<LenisRef>(null);
 
-  // On every route change, land where the URL says: the #anchor if there is
-  // one (e.g. /services#automation-ai), otherwise the top of the new page.
   useEffect(() => {
-    const lenis = lenisRef.current?.lenis;
-    if (!lenis) return;
+    const query = window.matchMedia("(prefers-reduced-motion: no-preference) and (pointer: fine)");
+    let lenis: Lenis | undefined;
 
-    const hash = window.location.hash.slice(1);
-    const target = hash ? document.getElementById(decodeURIComponent(hash)) : null;
+    const sync = () => {
+      lenis?.destroy();
+      lenis = undefined;
+      if (query.matches) {
+        lenis = new Lenis({ autoRaf: true, lerp: 0.14, anchors: true });
+        lenis.on("scroll", ScrollTrigger.update);
+      }
+      setLenis(lenis);
+    };
+    sync();
+    query.addEventListener("change", sync);
+    return () => {
+      query.removeEventListener("change", sync);
+      lenis?.destroy();
+      setLenis(undefined);
+    };
+  }, []);
 
-    if (target) {
-      lenis.scrollTo(target, { immediate: true, force: true });
-    } else {
-      lenis.scrollTo(0, { immediate: true, force: true });
-    }
+  // Next.js has already placed the new page; drop any momentum left from the old one.
+  useEffect(() => {
+    withLenis((lenis) => lenis.scrollTo(window.scrollY, { immediate: true, force: true }));
+    const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(frame);
   }, [pathname]);
 
-  return (
-    <ReactLenis
-      ref={lenisRef}
-      root
-      options={{
-        lerp: 0.08,
-        duration: 1.2,
-        smoothWheel: true,
-        wheelMultiplier: 1,
-        touchMultiplier: 2,
-        infinite: false,
-        // In-page #anchor links glide to their target.
-        anchors: true,
-      }}
-    >
-      {children}
-    </ReactLenis>
-  );
+  return null;
 }

@@ -22,14 +22,14 @@ export default function Accordion({ items }: AccordionProps) {
   const baseId = useId();
 
   return (
-    <div className="border-t border-foreground/15">
+    <div className="border-t border-line">
       {items.map((item, index) => {
         const isOpen = openIndex === index;
         const panelId = `${baseId}-panel-${index}`;
         const buttonId = `${baseId}-trigger-${index}`;
 
         return (
-          <div key={item.question} className="border-b border-foreground/15">
+          <div key={item.question} className="border-b border-line">
             <h3>
               <button
                 type="button"
@@ -37,12 +37,11 @@ export default function Accordion({ items }: AccordionProps) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => setOpenIndex(isOpen ? null : index)}
-                className="group flex w-full items-center justify-between gap-6 py-6 text-left md:py-7"
+                className="group flex w-full cursor-pointer items-center justify-between gap-6 py-6 text-left md:py-7"
               >
                 <span
                   className={cn(
-                    "font-display text-xl font-semibold tracking-tight transition-colors md:text-2xl",
-                    isOpen ? "text-foreground" : "text-muted group-hover:text-foreground"
+                    "text-h3 font-semibold transition-colors duration-300 group-hover:text-sky"
                   )}
                 >
                   {item.question}
@@ -51,7 +50,7 @@ export default function Accordion({ items }: AccordionProps) {
                   aria-hidden
                   className={cn(
                     "relative h-4 w-4 shrink-0 transition-colors",
-                    isOpen ? "text-foreground" : "text-subtle group-hover:text-foreground"
+                    isOpen ? "text-sky" : "group-hover:text-sky"
                   )}
                 >
                   <span className="absolute left-0 top-1/2 h-px w-4 -translate-y-1/2 bg-current" />
@@ -71,12 +70,12 @@ export default function Accordion({ items }: AccordionProps) {
               aria-labelledby={buttonId}
               inert={!isOpen}
               className={cn(
-                "grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none",
+                "grid transition-[grid-template-rows,opacity] duration-500 ease-sky motion-reduce:transition-none",
                 isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
               )}
             >
               <div className="overflow-hidden">
-                <p className="max-w-2xl pb-8 text-base leading-relaxed text-muted md:text-lg">
+                <p className="max-w-2xl pb-8 text-body text-muted">
                   {item.answer}
                 </p>
               </div>

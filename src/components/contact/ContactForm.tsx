@@ -2,6 +2,8 @@
 
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { sendEnquiry, type EnquiryState } from "@/app/contact/actions";
+import Star from "@/components/brand/Star";
+import StarLabel from "@/components/ui/StarLabel";
 import { budgets, contactMethods, projectTypes } from "@/content/contact";
 import {
   type EnquiryErrors,
@@ -17,9 +19,11 @@ import { cn } from "@/lib/utils";
 
 const initialState: EnquiryState = { status: "idle" };
 
-const labelClass = "label-caps mb-2 block text-[11px] text-muted";
+const labelClass = "block text-small font-semibold";
 const fieldClass =
-  "w-full border-b bg-transparent py-3 text-base text-foreground outline-none transition-colors placeholder:text-subtle focus:border-foreground md:text-lg";
+  "block min-h-12 w-full rounded-none border-b-[1.5px] bg-transparent py-3 text-lead text-foreground outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-[#7a7972] hover:border-foreground focus:border-sky focus:shadow-[0_1.5px_0_var(--color-sky)]";
+const selectClass =
+  "cursor-pointer appearance-none bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23101012' stroke-width='1.5'/%3E%3C/svg%3E\")] bg-[length:14px] bg-[right_4px_center] bg-no-repeat pr-9 [&>option]:text-base";
 
 /** Order in which invalid fields receive focus. */
 const fieldOrder: (keyof EnquiryValues)[] = [
@@ -36,7 +40,7 @@ const fieldOrder: (keyof EnquiryValues)[] = [
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="mt-2 text-sm text-danger">
+    <p id={id} className="mt-2 text-small font-medium text-danger">
       {message}
     </p>
   );
@@ -102,18 +106,24 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
         ref={statusRef}
         tabIndex={-1}
         role="status"
-        className="surface-mint rounded-[20px] p-6 outline-none md:p-10"
+        className="surface-blue rounded-card bg-background p-7 outline-none md:p-12"
       >
-        <p className="label-caps text-[11px] text-foreground">Enquiry sent</p>
-        <h2 className="mt-4 font-display text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
-          Thank you{values.name.trim() ? `, ${values.name.trim().split(" ")[0]}` : ""}.
+        <StarLabel starClassName="text-white">Enquiry sent</StarLabel>
+        <h2 className="headline mt-4 text-h2">
+          Thank you
+          {values.name.trim() ? (
+            <>
+              , <em>{values.name.trim().split(" ")[0]}</em>
+            </>
+          ) : null}
+          .
         </h2>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-muted md:text-lg">
+        <p className="mt-5 max-w-xl text-lead">
           Your project details are with us. We&apos;ll read them properly and
           get back to you by {replyVia === "whatsapp" ? "WhatsApp" : replyVia}
           {values.contactMethod === "email" ? (
             <>
-              {" "}at <span className="text-foreground">{values.email.trim()}</span>
+              {" "}at <span className="break-all font-semibold">{values.email.trim()}</span>
             </>
           ) : null}
           .
@@ -125,9 +135,9 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
             setErrors({});
             setSuccessDismissed(true);
           }}
-          className="label-caps mt-8 rounded-full border border-foreground/40 px-5 py-3 text-[11px] text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
+          className="mt-8 inline-flex min-h-11 cursor-pointer items-center text-body font-semibold"
         >
-          Send another enquiry
+          <span className="link-line">Send another enquiry</span>
         </button>
       </div>
     );
@@ -149,11 +159,11 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
           ref={statusRef}
           tabIndex={-1}
           role="alert"
-          className="rounded-[16px] border border-danger/50 bg-danger/[0.06] p-5 outline-none md:p-6"
+          className="rounded-card border-[1.5px] border-danger p-5 outline-none md:p-6"
         >
-          <p className="text-base text-foreground">{state.message}</p>
+          <p className="text-body font-semibold">{state.message}</p>
           {state.offerEmail ? (
-            <p className="mt-2 text-sm leading-relaxed text-muted">
+            <p className="mt-2 text-small text-muted">
               Your details are still in the form. You can{" "}
               <a href={mailtoHref} className="text-foreground underline underline-offset-4 hover:text-muted">
                 send them by email instead
@@ -164,7 +174,7 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
         </div>
       ) : null}
 
-      <p id="form-note" className="label-caps text-[11px] text-subtle">
+      <p id="form-note" className="text-small text-muted">
         Fields marked <span className="text-foreground">*</span> are required.
       </p>
 
@@ -192,7 +202,7 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
             aria-invalid={Boolean(errorFor("name"))}
             aria-describedby={describedBy("name")}
             placeholder="Your name"
-            className={cn(fieldClass, errorFor("name") ? "border-danger" : "border-foreground/50")}
+            className={cn(fieldClass, errorFor("name") ? "border-danger" : "border-foreground/45")}
           />
           <FieldError id="name-error" message={errorFor("name")} />
         </div>
@@ -214,7 +224,7 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
             aria-invalid={Boolean(errorFor("email"))}
             aria-describedby={describedBy("email")}
             placeholder="you@company.com"
-            className={cn(fieldClass, errorFor("email") ? "border-danger" : "border-foreground/50")}
+            className={cn(fieldClass, errorFor("email") ? "border-danger" : "border-foreground/45")}
           />
           <FieldError id="email-error" message={errorFor("email")} />
         </div>
@@ -223,7 +233,7 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
       <div className="grid gap-8 md:grid-cols-2">
         <div>
           <label htmlFor="company" className={labelClass}>
-            Company or brand <span className="normal-case tracking-normal text-subtle">(optional)</span>
+            Company or brand <span className="font-normal text-subtle">(optional)</span>
           </label>
           <input
             id="company"
@@ -236,7 +246,7 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
             aria-invalid={Boolean(errorFor("company"))}
             aria-describedby={describedBy("company")}
             placeholder="Company or brand name"
-            className={cn(fieldClass, errorFor("company") ? "border-danger" : "border-foreground/50")}
+            className={cn(fieldClass, errorFor("company") ? "border-danger" : "border-foreground/45")}
           />
           <FieldError id="company-error" message={errorFor("company")} />
         </div>
@@ -255,9 +265,8 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
             aria-describedby={describedBy("projectType")}
             className={cn(
               fieldClass,
-              "cursor-pointer appearance-none bg-[length:12px] bg-[right_4px_center] bg-no-repeat pr-8",
-              "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234a4a52' stroke-width='1.5'/%3E%3C/svg%3E\")]",
-              errorFor("projectType") ? "border-danger" : "border-foreground/50",
+              selectClass,
+              errorFor("projectType") ? "border-danger" : "border-foreground/45",
               values.projectType ? "text-foreground" : "text-subtle"
             )}
           >
@@ -276,7 +285,7 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
 
       <div>
         <label htmlFor="budget" className={labelClass}>
-          Estimated budget <span className="normal-case tracking-normal text-subtle">(optional)</span>
+          Estimated budget <span className="font-normal text-subtle">(optional)</span>
         </label>
         <select
           id="budget"
@@ -287,9 +296,9 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
           aria-describedby={describedBy("budget")}
           className={cn(
             fieldClass,
-            "cursor-pointer appearance-none bg-[length:12px] bg-[right_4px_center] bg-no-repeat pr-8 md:max-w-[calc(50%-1rem)]",
-            "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234a4a52' stroke-width='1.5'/%3E%3C/svg%3E\")]",
-            errorFor("budget") ? "border-danger" : "border-foreground/50",
+              selectClass,
+              "md:max-w-[calc(50%-1rem)]",
+            errorFor("budget") ? "border-danger" : "border-foreground/45",
             values.budget ? "text-foreground" : "text-subtle"
           )}
         >
@@ -323,10 +332,10 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
           className={cn(
             fieldClass,
             "resize-y leading-relaxed",
-            errorFor("description") ? "border-danger" : "border-foreground/50"
+            errorFor("description") ? "border-danger" : "border-foreground/45"
           )}
         />
-        <p id="description-hint" className="mt-2 text-right text-xs tabular-nums text-subtle">
+        <p id="description-hint" className="mt-2 text-right font-mono text-xs tabular-nums text-subtle">
           {values.description.length} / {LIMITS.description}
         </p>
         <FieldError id="description-error" message={errorFor("description")} />
@@ -336,18 +345,18 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
         <legend id="contactMethod" tabIndex={-1} className={cn(labelClass, "outline-none")}>
           Preferred contact method <span className="text-foreground">*</span>
         </legend>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-4 flex flex-wrap gap-2.5">
           {contactMethods.map((method) => {
             const checked = values.contactMethod === method.value;
             return (
               <label
                 key={method.value}
                 className={cn(
-                  "label-caps cursor-pointer rounded-full border px-5 py-3 text-[11px] transition-colors",
+                  "flex min-h-12 cursor-pointer items-center rounded-full border-[1.5px] px-6 text-body font-semibold transition-colors duration-300",
                   "focus-within:outline focus-within:outline-2 focus-within:outline-offset-[3px] focus-within:outline-foreground",
                   checked
                     ? "border-foreground bg-foreground text-background"
-                    : "border-foreground/40 text-muted hover:border-foreground hover:text-foreground"
+                    : "border-foreground/30 hover:border-foreground"
                 )}
               >
                 <input
@@ -384,38 +393,30 @@ export default function ContactForm({ initialProjectType = "" }: { initialProjec
             aria-invalid={Boolean(errorFor("phone"))}
             aria-describedby={describedBy("phone")}
             placeholder="+91 98765 43210"
-            className={cn(fieldClass, errorFor("phone") ? "border-danger" : "border-foreground/50")}
+            className={cn(fieldClass, errorFor("phone") ? "border-danger" : "border-foreground/45")}
           />
           <FieldError id="phone-error" message={errorFor("phone")} />
         </div>
       ) : null}
 
-      <div className="flex flex-col gap-5 border-t border-foreground/15 pt-8 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-6 pt-2 sm:flex-row sm:items-center sm:gap-10">
         <button
           type="submit"
           disabled={pending}
-          className="label-caps group relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-full border border-foreground bg-foreground px-7 py-4 text-[11px] text-background transition-opacity disabled:cursor-wait disabled:opacity-70"
+          className="group inline-flex min-h-16 cursor-pointer items-center justify-center gap-4 rounded-full bg-sky px-9 text-lead font-semibold text-white transition-colors duration-300 hover:bg-ink disabled:cursor-wait disabled:bg-ink"
         >
-          <span
-            aria-hidden
-            className="absolute inset-0 -translate-x-full bg-muted transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0 group-disabled:translate-x-[-100%] motion-reduce:transition-none"
-          />
-          <span className="relative z-10">{pending ? "Sending…" : "Send enquiry"}</span>
+          {pending ? "Sending" : "Send enquiry"}
           {pending ? (
-            <span
-              aria-hidden
-              className="relative z-10 h-3 w-3 animate-spin rounded-full border border-background border-t-transparent"
-            />
+            <Star className="w-5 animate-spin motion-reduce:animate-none" />
           ) : (
-            <span aria-hidden className="relative z-10 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none">
-              →
+            <span aria-hidden className="arrow">
+              ↗
             </span>
           )}
         </button>
-
-        <p className="text-sm leading-relaxed text-muted">
+        <p className="text-small text-muted">
           Prefer email?{" "}
-          <a href={`mailto:${site.email}`} className="text-foreground underline underline-offset-4 transition-colors hover:text-muted">
+          <a href={`mailto:${site.email}`} className="font-semibold text-foreground underline underline-offset-4">
             {site.email}
           </a>
         </p>
